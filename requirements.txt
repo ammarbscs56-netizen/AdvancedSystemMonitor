@@ -1,0 +1,21 @@
+
+Advanced System Monitor - Dependencies
+
+Language: C++17
+Compiler: GCC / G++
+GUI Framework: Qt 6
+Qt Modules:
+- Qt6 Widgets
+- Qt6 Charts
+
+Build System:
+- CMake >= 3.16
+- Ninja >= 1.10
+
+Development Tools:
+- Git
+- GDB
+- pkg-config
+
+Operating System:
+- Ubuntu Linux (WSL2 or native)

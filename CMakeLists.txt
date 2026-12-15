@@ -18,11 +18,17 @@ add_executable(AdvancedSystemMonitor
     src/main.cpp
     src/mainwindow.cpp
     src/mainwindow.h
+
+    ui/dashboard.cpp
+    ui/dashboard.h
+
+    ui/process_page.cpp
+    ui/process_page.h
 )
+
 
 target_link_libraries(AdvancedSystemMonitor
     PRIVATE
     Qt6::Widgets
     Qt6::Charts
 )
-    

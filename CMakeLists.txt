@@ -33,6 +33,9 @@ add_executable(AdvancedSystemMonitor
 
     monitors/process_monitor.cpp
     monitors/process_monitor.h
+
+    managers/process_manager.cpp
+    managers/process_manager.h
 )
 
 

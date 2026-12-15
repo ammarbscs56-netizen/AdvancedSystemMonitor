@@ -24,6 +24,9 @@ add_executable(AdvancedSystemMonitor
 
     ui/process_page.cpp
     ui/process_page.h
+
+    monitors/cpu_monitor.cpp
+    monitors/cpu_monitor.h
 )
 
 

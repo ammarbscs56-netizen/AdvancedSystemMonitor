@@ -30,6 +30,9 @@ add_executable(AdvancedSystemMonitor
 
     monitors/memory_monitor.cpp
     monitors/memory_monitor.h
+
+    monitors/process_monitor.cpp
+    monitors/process_monitor.h
 )
 
 

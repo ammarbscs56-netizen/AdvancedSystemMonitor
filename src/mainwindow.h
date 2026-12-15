@@ -3,9 +3,10 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <QList>
 
-class QStackedWidget;
 class QPushButton;
+class QStackedWidget;
 
 class MainWindow : public QMainWindow
 {
@@ -16,10 +17,18 @@ private:
     QStackedWidget *pages;
 
     QPushButton *dashboardButton;
+    QPushButton *performanceButton;
     QPushButton *processButton;
+    QPushButton *storageButton;
+    QPushButton *systemInfoButton;
+    QPushButton *aboutButton;
+
+    QList<QPushButton *> navigationButtons;
 
     void setupUi();
     void setupConnections();
+    void setActiveButton(QPushButton *activeButton);
 };
 
 #endif
+    

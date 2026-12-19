@@ -22,16 +22,17 @@ private:
     ProcessMonitor processMonitor;
     ProcessManager processManager;
 
-    QLabel *titleLabel;
-    QLabel *countLabel;
+    QLabel *titleLabel = nullptr;
+    QLabel *countLabel = nullptr;
+    QLabel *visibleCountLabel = nullptr;
 
-    QLineEdit *searchInput;
+    QLineEdit *searchInput = nullptr;
 
-    QPushButton *refreshButton;
-    QPushButton *terminateButton;
+    QPushButton *refreshButton = nullptr;
+    QPushButton *terminateButton = nullptr;
 
-    QTableWidget *processTable;
-    QTimer *refreshTimer;
+    QTableWidget *processTable = nullptr;
+    QTimer *refreshTimer = nullptr;
 
     void setupUi();
     void setupConnections();
@@ -39,6 +40,7 @@ private:
     void updateProcesses();
     void filterProcesses();
     void terminateSelectedProcess();
+    void updateTerminationButtonState();
 };
 
 #endif

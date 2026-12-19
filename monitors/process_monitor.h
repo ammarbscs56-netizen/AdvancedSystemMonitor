@@ -10,12 +10,12 @@
 
 struct ProcessInfo
 {
-    pid_t pid;
+    pid_t pid = 0;
     std::string name;
-    char state;
-
-    double cpuUsage;
-    std::uint64_t memoryUsage;
+    char state = '?';
+    double cpuUsage = 0.0;
+    std::uint64_t memoryUsage = 0; // Resident memory in KB
+    uid_t ownerUid = 0;
 };
 
 class ProcessMonitor
@@ -30,8 +30,7 @@ public:
 private:
     std::vector<ProcessInfo> processes;
 
-    std::unordered_map<pid_t, std::uint64_t>
-        previousProcessTimes;
+    std::unordered_map<pid_t, std::uint64_t> previousProcessTimes;
 
     std::uint64_t previousTotalCpuTime = 0;
 

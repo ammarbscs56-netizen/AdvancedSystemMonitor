@@ -14,7 +14,7 @@ ProcessManager::ProcessManager()
 
 bool ProcessManager::isProtectedProcess(pid_t pid)
 {
-    // Never allow termination of essential or current processes.
+    // Protect essential and current application processes
     return pid <= 1 || pid == getpid();
 }
 
@@ -22,42 +22,73 @@ bool ProcessManager::terminateProcess(pid_t pid)
 {
     lastError.clear();
 
-    // Validate PID.
+    // Check invalid PID
     if (pid <= 0)
     {
         lastError = "Invalid process ID.";
         return false;
     }
 
-    // Protect essential processes.
+    // Check protected processes
     if (isProtectedProcess(pid))
     {
-        lastError = "This process is protected.";
+        lastError = "This is a protected system or application process.";
         return false;
     }
 
-    // Check process information and ownership.
-    std::string processPath = "/proc/" + std::to_string(pid);
+    // Check whether process exists
+    std::string processPath =
+        "/proc/" + std::to_string(pid);
 
     struct stat processInfo{};
 
     if (stat(processPath.c_str(), &processInfo) != 0)
     {
-        lastError = "Process does not exist or cannot be accessed.";
+        if (errno == ENOENT || errno == ESRCH)
+        {
+            lastError = "Process no longer exists or has already stopped.";
+        }
+        else if (errno == EACCES || errno == EPERM)
+        {
+            lastError = "Permission denied while accessing process information.";
+        }
+        else
+        {
+            lastError = std::string("Unable to access process: ")
+                      + std::strerror(errno);
+        }
+
         return false;
     }
 
-    // Only manage processes owned by the current user.
+    // Check process ownership
     if (processInfo.st_uid != getuid())
     {
-        lastError = "Permission denied: process belongs to another user.";
+        lastError = "Permission denied: this process belongs to another user.";
         return false;
     }
 
-    // Request graceful termination.
+    // Send SIGTERM signal
     if (kill(pid, SIGTERM) != 0)
     {
-        lastError = std::strerror(errno);
+        if (errno == ESRCH)
+        {
+            lastError = "Process has already stopped.";
+        }
+        else if (errno == EPERM)
+        {
+            lastError = "Permission denied: insufficient privileges.";
+        }
+        else if (errno == EINVAL)
+        {
+            lastError = "Invalid termination signal.";
+        }
+        else
+        {
+            lastError = std::string("Termination failed: ")
+                      + std::strerror(errno);
+        }
+
         return false;
     }
 

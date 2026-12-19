@@ -7,6 +7,8 @@
 
 class QPushButton;
 class QStackedWidget;
+class QLabel;
+class QFrame;
 
 class MainWindow : public QMainWindow
 {
@@ -14,21 +16,26 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
 
 private:
-    QStackedWidget *pages;
+    QStackedWidget *pages = nullptr;
 
-    QPushButton *dashboardButton;
-    QPushButton *performanceButton;
-    QPushButton *processButton;
-    QPushButton *storageButton;
-    QPushButton *systemInfoButton;
-    QPushButton *aboutButton;
+    QWidget *sidebar = nullptr;
+    QLabel *pageTitle = nullptr;
+    QLabel *pageSubtitle = nullptr;
+
+    QPushButton *dashboardButton = nullptr;
+    QPushButton *performanceButton = nullptr;
+    QPushButton *processButton = nullptr;
+    QPushButton *storageButton = nullptr;
+    QPushButton *systemInfoButton = nullptr;
+    QPushButton *aboutButton = nullptr;
 
     QList<QPushButton *> navigationButtons;
 
     void setupUi();
     void setupConnections();
+
     void setActiveButton(QPushButton *activeButton);
+    void updatePageHeader(int index);
 };
 
 #endif
-    

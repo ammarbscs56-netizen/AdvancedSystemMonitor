@@ -8,9 +8,7 @@
 class DiskMonitor
 {
 public:
-    explicit DiskMonitor(
-        const std::string &path = "/"
-    );
+    explicit DiskMonitor(const std::string &path = "/");
 
     void update();
 
@@ -20,6 +18,8 @@ public:
 
     double getUsagePercentage() const;
 
+    bool isValid() const;
+
 private:
     std::string mountPath;
 
@@ -27,8 +27,9 @@ private:
     std::uint64_t usedSpace;
     std::uint64_t availableSpace;
 
+    bool valid;
+
     bool readDiskInfo();
 };
 
 #endif
-    

@@ -1,4 +1,3 @@
-
 #ifndef ABOUT_PAGE_H
 #define ABOUT_PAGE_H
 

@@ -7,6 +7,11 @@
 #include <filesystem>
 #include <unistd.h>
 #include <thread>
+#include <unordered_map>
+#include <system_error>
+#include <utility>
+#include <charconv>
+#include <sys/stat.h>
 
 ProcessMonitor::ProcessMonitor()
 {
@@ -18,9 +23,7 @@ std::uint64_t ProcessMonitor::readTotalCpuTime()
     std::ifstream file("/proc/stat");
 
     if (!file.is_open())
-    {
         return 0;
-    }
 
     std::string label;
     std::uint64_t value = 0;
@@ -29,14 +32,10 @@ std::uint64_t ProcessMonitor::readTotalCpuTime()
     file >> label;
 
     if (label != "cpu")
-    {
         return 0;
-    }
 
     while (file >> value)
-    {
         total += value;
-    }
 
     return total;
 }
@@ -46,25 +45,30 @@ bool ProcessMonitor::readProcessInfo(
     ProcessInfo &process,
     std::uint64_t &processCpuTime)
 {
-    std::string processPath =
+    const std::string processPath =
         "/proc/" + std::to_string(pid);
 
+    // Read process owner UID.
+    struct stat processStat{};
+
+    if (stat(processPath.c_str(), &processStat) != 0)
+        return false;
+
+    process.ownerUid = processStat.st_uid;
+
+    // Read process stat information.
     std::ifstream statFile(processPath + "/stat");
 
     if (!statFile.is_open())
-    {
         return false;
-    }
 
     std::string statLine;
 
     if (!std::getline(statFile, statLine))
-    {
         return false;
-    }
 
-    std::size_t openBracket = statLine.find('(');
-    std::size_t closeBracket = statLine.rfind(')');
+    const std::size_t openBracket = statLine.find('(');
+    const std::size_t closeBracket = statLine.rfind(')');
 
     if (openBracket == std::string::npos ||
         closeBracket == std::string::npos ||
@@ -86,37 +90,32 @@ bool ProcessMonitor::readProcessInfo(
 
     long parentPid = 0;
 
-    stream >> process.state >> parentPid;
+    if (!(stream >> process.state >> parentPid))
+        return false;
 
-    // Skip fields 5 through 13
+    // Skip fields 5 through 13.
     std::string ignored;
 
     for (int i = 0; i < 9; ++i)
     {
         if (!(stream >> ignored))
-        {
             return false;
-        }
     }
 
-    // Fields 14 and 15: utime and stime
+    // Read fields 14 and 15.
     std::uint64_t userTime = 0;
     std::uint64_t systemTime = 0;
 
     if (!(stream >> userTime >> systemTime))
-    {
         return false;
-    }
 
     processCpuTime = userTime + systemTime;
 
-    // Read resident memory
+    // Read resident memory from /proc/PID/status.
     std::ifstream statusFile(processPath + "/status");
 
     if (!statusFile.is_open())
-    {
         return false;
-    }
 
     std::string line;
     std::uint64_t memory = 0;
@@ -144,88 +143,103 @@ void ProcessMonitor::collectProcesses()
 {
     processes.clear();
 
-    std::uint64_t currentTotalCpuTime =
+    const std::uint64_t currentTotalCpuTime =
         readTotalCpuTime();
 
     if (currentTotalCpuTime == 0)
-    {
         return;
-    }
 
     unsigned int coreCount =
         std::thread::hardware_concurrency();
 
     if (coreCount == 0)
-    {
         coreCount = 1;
-    }
 
     std::unordered_map<pid_t, std::uint64_t>
         currentProcessTimes;
 
-    for (const auto &entry :
-         std::filesystem::directory_iterator(
-             "/proc",
-             std::filesystem::directory_options::skip_permission_denied))
+    std::error_code ec;
+
+    std::filesystem::directory_iterator iterator(
+        "/proc",
+        std::filesystem::directory_options::skip_permission_denied,
+        ec
+    );
+
+    const std::filesystem::directory_iterator end;
+
+    while (!ec && iterator != end)
     {
-        if (!entry.is_directory())
+        const std::filesystem::directory_entry entry = *iterator;
+
+        std::error_code entryError;
+
+        const bool isDirectory =
+            entry.is_directory(entryError);
+
+        if (!entryError && isDirectory)
         {
-            continue;
+            const std::string directoryName =
+                entry.path().filename().string();
+
+            // Only numeric directory names represent PIDs.
+            if (!directoryName.empty() &&
+                directoryName.find_first_not_of("0123456789")
+                    == std::string::npos)
+            {
+                pid_t pid = 0;
+
+                const auto result = std::from_chars(
+                    directoryName.data(),
+                    directoryName.data() + directoryName.size(),
+                    pid
+                );
+
+                if (result.ec == std::errc() &&
+                    result.ptr == directoryName.data() + directoryName.size() &&
+                    pid > 0)
+                {
+                    ProcessInfo process{};
+
+                    std::uint64_t currentProcessCpuTime = 0;
+
+                    if (readProcessInfo(
+                            pid,
+                            process,
+                            currentProcessCpuTime))
+                    {
+                        const auto previous =
+                            previousProcessTimes.find(pid);
+
+                        if (previous != previousProcessTimes.end() &&
+                            currentTotalCpuTime > previousTotalCpuTime &&
+                            currentProcessCpuTime >= previous->second)
+                        {
+                            const std::uint64_t processDifference =
+                                currentProcessCpuTime - previous->second;
+
+                            const std::uint64_t systemDifference =
+                                currentTotalCpuTime - previousTotalCpuTime;
+
+                            process.cpuUsage =
+                                100.0 * coreCount *
+                                static_cast<double>(processDifference) /
+                                static_cast<double>(systemDifference);
+                        }
+
+                        currentProcessTimes[pid] =
+                            currentProcessCpuTime;
+
+                        processes.push_back(std::move(process));
+                    }
+                }
+            }
         }
 
-        std::string directoryName =
-            entry.path().filename().string();
-
-        if (directoryName.empty() ||
-            directoryName.find_first_not_of("0123456789")
-                != std::string::npos)
-        {
-            continue;
-        }
-
-        pid_t pid = static_cast<pid_t>(
-            std::stol(directoryName)
-        );
-
-        ProcessInfo process{};
-
-        std::uint64_t currentProcessCpuTime = 0;
-
-        if (!readProcessInfo(
-                pid,
-                process,
-                currentProcessCpuTime))
-        {
-            continue;
-        }
-
-        auto previous =
-            previousProcessTimes.find(pid);
-
-        if (previous != previousProcessTimes.end() &&
-            currentTotalCpuTime > previousTotalCpuTime &&
-            currentProcessCpuTime >= previous->second)
-        {
-            std::uint64_t processDifference =
-                currentProcessCpuTime - previous->second;
-
-            std::uint64_t systemDifference =
-                currentTotalCpuTime - previousTotalCpuTime;
-
-            process.cpuUsage =
-                100.0 * coreCount * processDifference
-                / systemDifference;
-        }
-
-        currentProcessTimes[pid] =
-            currentProcessCpuTime;
-
-        processes.push_back(process);
+        iterator.increment(ec);
     }
 
-    previousProcessTimes =
-        std::move(currentProcessTimes);
-
+    previousProcessTimes = std::move(currentProcessTimes);
     previousTotalCpuTime = currentTotalCpuTime;
 }
 

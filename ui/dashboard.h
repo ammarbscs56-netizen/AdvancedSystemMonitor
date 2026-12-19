@@ -5,7 +5,6 @@
 #include <QWidget>
 #include <QVector>
 #include <QString>
-#include <QList>
 #include <cstdint>
 
 #include "../monitors/cpu_monitor.h"
@@ -14,15 +13,19 @@
 #include "../monitors/process_monitor.h"
 
 class QLabel;
-class QProgressBar;
+class QPushButton;
+class QStackedWidget;
 class QTimer;
-class QTableWidget;
+class QFrame;
+
 class QChart;
 class QChartView;
 class QLineSeries;
 class QValueAxis;
-class QFrame;
-class QVBoxLayout;
+class QPieSeries;
+class QStackedBarSeries;
+class QBarSet;
+class QBarCategoryAxis;
 
 class Dashboard : public QWidget
 {
@@ -31,84 +34,203 @@ public:
     ~Dashboard() override = default;
 
 private:
+
+    // ========================================================
+    // MONITORING MODULES
+    // ========================================================
+
     CpuMonitor cpuMonitor;
     MemoryMonitor memoryMonitor;
     DiskMonitor diskMonitor;
     ProcessMonitor processMonitor;
 
-    QTimer *refreshTimer;
+    QTimer *refreshTimer = nullptr;
 
-    QLabel *cpuValueLabel;
-    QLabel *cpuDetailLabel;
-    QProgressBar *cpuProgressBar;
 
-    QLabel *memoryValueLabel;
-    QLabel *memoryDetailLabel;
-    QProgressBar *memoryProgressBar;
+    // ========================================================
+    // MAIN DASHBOARD
+    // ========================================================
 
-    QLabel *diskValueLabel;
-    QLabel *diskDetailLabel;
-    QProgressBar *diskProgressBar;
+    QWidget *overviewCardsContainer = nullptr;
 
-    QLabel *processValueLabel;
-    QLabel *processDetailLabel;
+    QPushButton *memoryTab = nullptr;
+    QPushButton *diskTab = nullptr;
+    QPushButton *performanceTab = nullptr;
 
-    QChart *cpuChart;
-    QChart *memoryChart;
+    QStackedWidget *dashboardPages = nullptr;
 
-    QChartView *cpuChartView;
-    QChartView *memoryChartView;
+    QLabel *lastUpdatedLabel = nullptr;
 
-    QLineSeries *cpuSeries;
-    QLineSeries *memorySeries;
 
-    QValueAxis *cpuAxisX;
-    QValueAxis *cpuAxisY;
-    QValueAxis *memoryAxisX;
-    QValueAxis *memoryAxisY;
+    // ========================================================
+    // OVERVIEW CARDS
+    // ========================================================
 
-    QVector<double> cpuHistory;
-    QVector<double> memoryHistory;
+    QLabel *diskSummaryValue = nullptr;
+    QLabel *diskSummaryDetail = nullptr;
 
-    QFrame *coreContainer;
-    QVBoxLayout *coreLayout;
+    QLabel *activeMemoryValue = nullptr;
+    QLabel *activeMemoryDetail = nullptr;
 
-    QList<QLabel *> coreLabels;
-    QList<QProgressBar *> coreBars;
+    QLabel *availableMemoryValue = nullptr;
+    QLabel *availableMemoryDetail = nullptr;
 
-    QTableWidget *processTable;
 
-    QLabel *uptimeLabel;
-    QLabel *statusLabel;
-    QLabel *lastUpdatedLabel;
+    // Memory overview disk donut
+
+    QChartView *memoryDiskChartView = nullptr;
+    QChart *memoryDiskChart = nullptr;
+    QPieSeries *memoryDiskSeries = nullptr;
+
+    QLabel *memoryDiskPercentLabel = nullptr;
+
+
+    // Memory history charts
+
+    QChartView *memoryUsedChartView = nullptr;
+    QChartView *memoryAvailableChartView = nullptr;
+
+    QChart *memoryUsedChart = nullptr;
+    QChart *memoryAvailableChart = nullptr;
+
+    QLineSeries *memoryUsedSeries = nullptr;
+    QLineSeries *memoryAvailableSeries = nullptr;
+
+    QValueAxis *memoryUsedAxisX = nullptr;
+    QValueAxis *memoryUsedAxisY = nullptr;
+
+    QValueAxis *memoryAvailableAxisX = nullptr;
+    QValueAxis *memoryAvailableAxisY = nullptr;
+
+    QVector<double> memoryUsedHistory;
+    QVector<double> memoryAvailableHistory;
+
+
+    // ========================================================
+    // MEMORY PAGE
+    // ========================================================
+
+    QLabel *activeMemoryStat = nullptr;
+    QLabel *inactiveMemoryStat = nullptr;
+    QLabel *cachedMemoryStat = nullptr;
+    QLabel *availableMemoryStat = nullptr;
+    QLabel *availablePercentStat = nullptr;
+
+    QLabel *freeMemoryStat = nullptr;
+    QLabel *totalMemoryStat = nullptr;
+    QLabel *usedMemoryStat = nullptr;
+    QLabel *usedPercentStat = nullptr;
+
+
+    // Memory page CPU chart
+
+    QChartView *memoryCpuChartView = nullptr;
+    QChart *memoryCpuChart = nullptr;
+
+    QStackedBarSeries *memoryCpuBarSeries = nullptr;
+
+    QBarSet *memoryCpuUsageSet = nullptr;
+    QBarSet *memoryCpuIdleSet = nullptr;
+
+    QBarCategoryAxis *memoryCpuAxisX = nullptr;
+    QValueAxis *memoryCpuAxisY = nullptr;
+
+
+    // ========================================================
+    // DISK PAGE
+    // ========================================================
+
+    QChartView *diskChartView = nullptr;
+    QChart *diskChart = nullptr;
+    QPieSeries *diskSeries = nullptr;
+
+    QLabel *diskPercentLabel = nullptr;
+
+    QLabel *diskTotalStat = nullptr;
+    QLabel *diskUsedStat = nullptr;
+    QLabel *diskFreeStat = nullptr;
+    QLabel *diskUsageStat = nullptr;
+
+
+    // ========================================================
+    // PERFORMANCE PAGE
+    // ========================================================
+
+    QChartView *cpuChartView = nullptr;
+    QChart *cpuChart = nullptr;
+
+    QStackedBarSeries *cpuBarSeries = nullptr;
+
+    QBarSet *cpuUsageSet = nullptr;
+    QBarSet *cpuIdleSet = nullptr;
+
+    QBarCategoryAxis *cpuAxisX = nullptr;
+    QValueAxis *cpuAxisY = nullptr;
+
+    QLabel *cpuCoreStat = nullptr;
+    QLabel *cpuUsageStat = nullptr;
+    QLabel *runningProcessStat = nullptr;
+    QLabel *memoryPerformanceStat = nullptr;
+
+
+    // ========================================================
+    // UI SETUP
+    // ========================================================
 
     void setupUi();
+
+    void setupOverviewCards();
+    void setupTabs();
+
+    void setupMemoryPage();
+    void setupDiskPage();
+    void setupPerformancePage();
+
     void setupCharts();
     void setupConnections();
 
-    void refreshDashboard();
-    void updateResourceCards();
-    void updateCharts();
-    void updateCoreUsage();
-    void updateTopProcesses();
-    void updateSystemStatus();
 
-    QFrame *createResourceCard(
+    // ========================================================
+    // DASHBOARD NAVIGATION
+    // ========================================================
+
+    void switchTab(int index);
+    void updateTabStyles();
+
+
+    // ========================================================
+    // DASHBOARD UPDATES
+    // ========================================================
+
+    void refreshDashboard();
+
+    void updateMemoryPage();
+    void updateDiskPage();
+    void updatePerformancePage();
+
+    void updateMemoryCharts();
+    void updateCpuChart();
+
+
+    // ========================================================
+    // HELPER FUNCTIONS
+    // ========================================================
+
+    QFrame *createMetricCard(
         const QString &title,
         const QString &description,
         QLabel **valueLabel,
-        QLabel **detailLabel,
-        QProgressBar **progressBar,
-        const QString &accentColor,
-        bool showProgress = true
+        const QString &accentColor
     );
 
-    QFrame *createSectionCard(const QString &title);
+    QFrame *createChartCard(
+        const QString &title,
+        QChartView **chartView
+    );
 
     QString formatBytes(std::uint64_t bytes) const;
-    QString readUptime() const;
 
     void styleChart(QChart *chart);
 };
 
-#endif
+#endif // DASHBOARD_H

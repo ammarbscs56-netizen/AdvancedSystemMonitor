@@ -1,16 +1,20 @@
-
 #include "about_page.h"
 
 #include <QVBoxLayout>
+#include <QHBoxLayout>
 #include <QGridLayout>
 #include <QLabel>
 #include <QFrame>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QDesktopServices>
-#include <QProcess>
 #include <QUrl>
 #include <QStringList>
+#include <QSizePolicy>
+
+// --------------------------------------------------
+// CONSTRUCTOR
+// --------------------------------------------------
 
 AboutPage::AboutPage(QWidget *parent)
     : QWidget(parent)
@@ -18,209 +22,327 @@ AboutPage::AboutPage(QWidget *parent)
     setupUi();
 }
 
+// --------------------------------------------------
+// MAIN UI
+// --------------------------------------------------
+
 void AboutPage::setupUi()
 {
+    setObjectName("aboutPage");
+
     setStyleSheet(R"(
-        QWidget {
-            background-color: #0b1220;
-            color: #e8eef7;
-            font-family: "Ubuntu";
+        QWidget#aboutPage {
+            background-color: #080b11;
+            color: #edf2fa;
+            font-family: "Ubuntu", "Arial";
         }
 
         QLabel#pageTitle {
-            color: #ffffff;
-            font-size: 31px;
-            font-weight: 700;
+            color: #f5f7fb;
+            font-size: 27px;
+            font-weight: bold;
         }
 
         QLabel#subtitle {
-            color: #a6b6ca;
-            font-size: 15px;
+            color: #8995a8;
+            font-size: 12px;
         }
 
         QFrame#aboutCard {
-            background-color: #142235;
-            border: 1px solid #293d55;
-            border-radius: 11px;
+            background-color: #111722;
+            border: 1px solid #293448;
+            border-radius: 12px;
         }
 
         QLabel#sectionTitle {
-            color: #ffffff;
-            font-size: 20px;
-            font-weight: 700;
+            color: #f2f5fa;
+            font-size: 16px;
+            font-weight: bold;
         }
 
         QLabel#bodyText {
-            color: #b8c8da;
-            font-size: 15px;
+            color: #aab6c8;
+            font-size: 12px;
+        }
+
+        QLabel#featureTitle {
+            color: #45c8e5;
+            font-size: 13px;
+            font-weight: bold;
         }
 
         QLabel#featureDescription {
-            color: #a6b6ca;
-            font-size: 14px;
+            color: #929fb2;
+            font-size: 11px;
         }
 
         QLabel#developerName {
-            color: #38bdf8;
-            font-size: 17px;
+            color: #e5edf8;
+            font-size: 13px;
             font-weight: 600;
+        }
+
+        QLabel#technologyTag {
+            background-color: #1b2637;
+            color: #66cce7;
+            border: 1px solid #30445b;
+            border-radius: 7px;
+            padding: 9px 14px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        QLabel#versionTag {
+            background-color: #12352f;
+            color: #36d9a5;
+            border: 1px solid #1e6654;
+            border-radius: 8px;
+            padding: 7px 13px;
+            font-size: 11px;
+            font-weight: bold;
         }
 
         QPushButton#githubButton {
-            background-color: #087fe5;
+            background-color: #176c91;
             color: white;
-            border: none;
-            border-radius: 7px;
-            padding: 12px 19px;
-            font-size: 15px;
-            font-weight: 600;
+            border: 1px solid #2789b3;
+            border-radius: 8px;
+            padding: 11px 18px;
+            font-size: 12px;
+            font-weight: bold;
         }
 
         QPushButton#githubButton:hover {
-            background-color: #079bea;
+            background-color: #2186ad;
+        }
+
+        QScrollArea {
+            background-color: #080b11;
+            border: none;
+        }
+
+        QScrollArea > QWidget > QWidget {
+            background-color: #080b11;
+        }
+
+        QScrollBar:vertical {
+            background-color: #10141d;
+            width: 8px;
+            border: none;
+        }
+
+        QScrollBar::handle:vertical {
+            background-color: #424b5c;
+            border-radius: 4px;
+            min-height: 25px;
+        }
+
+        QScrollBar::add-line:vertical,
+        QScrollBar::sub-line:vertical {
+            height: 0;
         }
     )");
+
+    // ------------------------------------------------
+    // ROOT AND SCROLL AREA
+    // ------------------------------------------------
 
     auto *rootLayout = new QVBoxLayout(this);
     rootLayout->setContentsMargins(0, 0, 0, 0);
 
-    auto *scrollContent = new QWidget;
-    auto *mainLayout = new QVBoxLayout(scrollContent);
+    auto *scrollArea = new QScrollArea(this);
+    scrollArea->setWidgetResizable(true);
+    scrollArea->setFrameShape(QFrame::NoFrame);
 
-    mainLayout->setContentsMargins(30, 25, 30, 30);
-    mainLayout->setSpacing(20);
+    auto *content = new QWidget();
+    content->setObjectName("aboutContent");
 
-    // Page heading
+    content->setStyleSheet(
+        "QWidget#aboutContent {"
+        " background-color: #080b11;"
+        " color: #edf2fa;"
+        "}"
+    );
+
+    auto *mainLayout = new QVBoxLayout(content);
+    mainLayout->setContentsMargins(24, 22, 24, 25);
+    mainLayout->setSpacing(15);
+
+    // ------------------------------------------------
+    // PAGE HEADER
+    // ------------------------------------------------
+
+    auto *headerLayout = new QHBoxLayout();
+
+    auto *headingLayout = new QVBoxLayout();
+    headingLayout->setSpacing(4);
+
     auto *pageTitle = new QLabel("About");
     pageTitle->setObjectName("pageTitle");
 
     auto *subtitle = new QLabel(
-        "Learn more about Advanced System Monitor."
+        "Application information, technologies and project details."
     );
     subtitle->setObjectName("subtitle");
 
-    mainLayout->addWidget(pageTitle);
-    mainLayout->addWidget(subtitle);
+    headingLayout->addWidget(pageTitle);
+    headingLayout->addWidget(subtitle);
 
-    // Application identity
-    auto *identityCard = new QFrame;
-    identityCard->setObjectName("aboutCard");
+    auto *versionTag = new QLabel("VERSION 1.0");
+    versionTag->setObjectName("versionTag");
+    versionTag->setAlignment(Qt::AlignCenter);
 
-    auto *identityLayout = new QVBoxLayout(identityCard);
-    identityLayout->setContentsMargins(25, 28, 25, 28);
-    identityLayout->setSpacing(14);
+    headerLayout->addLayout(headingLayout);
+    headerLayout->addStretch();
+    headerLayout->addWidget(versionTag, 0, Qt::AlignTop);
 
-    auto *logo = new QLabel("▣");
+    mainLayout->addLayout(headerLayout);
+
+    // ------------------------------------------------
+    // APPLICATION HERO CARD
+    // ------------------------------------------------
+
+    auto *heroCard = new QFrame();
+    heroCard->setObjectName("aboutCard");
+
+    auto *heroLayout = new QHBoxLayout(heroCard);
+    heroLayout->setContentsMargins(24, 24, 24, 24);
+    heroLayout->setSpacing(22);
+
+    auto *logo = new QLabel("ϟ");
     logo->setAlignment(Qt::AlignCenter);
-    logo->setStyleSheet(
-        "color: #08a9ff; font-size: 52px; font-weight: bold;"
-    );
+    logo->setFixedSize(78, 78);
+
+    logo->setStyleSheet(R"(
+        QLabel {
+            background-color: #12352f;
+            color: #00dfa5;
+            border: 1px solid #24745d;
+            border-radius: 18px;
+            font-size: 49px;
+            font-weight: bold;
+        }
+    )");
+
+    auto *heroTextLayout = new QVBoxLayout();
+    heroTextLayout->setSpacing(7);
 
     auto *appName = new QLabel("Advanced System Monitor");
-    appName->setAlignment(Qt::AlignCenter);
+
     appName->setStyleSheet(
-        "color: #ffffff; font-size: 27px; font-weight: 700;"
+        "font-size: 22px;"
+        "font-weight: bold;"
+        "color: #ffffff;"
     );
 
     auto *appDescription = new QLabel(
         "A Linux desktop application for real-time system monitoring."
     );
+
     appDescription->setObjectName("bodyText");
-    appDescription->setAlignment(Qt::AlignCenter);
     appDescription->setWordWrap(true);
 
-    auto *version = new QLabel("VERSION 1.0");
-    version->setAlignment(Qt::AlignCenter);
-    version->setStyleSheet(
-        "color: #38bdf8; font-size: 13px; font-weight: 700;"
+    auto *appDetails = new QLabel(
+        "Monitor system resources, inspect running processes and "
+        "view hardware and operating system information."
     );
 
-    identityLayout->addWidget(logo);
-    identityLayout->addWidget(appName);
-    identityLayout->addWidget(appDescription);
-    identityLayout->addWidget(version);
+    appDetails->setObjectName("bodyText");
+    appDetails->setWordWrap(true);
 
-    mainLayout->addWidget(identityCard);
+    heroTextLayout->addWidget(appName);
+    heroTextLayout->addWidget(appDescription);
+    heroTextLayout->addWidget(appDetails);
+    heroTextLayout->addStretch();
 
-    // Project description
-    auto *descriptionCard = new QFrame;
-    descriptionCard->setObjectName("aboutCard");
+    heroLayout->addWidget(logo);
+    heroLayout->addLayout(heroTextLayout, 1);
 
-    auto *descriptionLayout = new QVBoxLayout(descriptionCard);
-    descriptionLayout->setContentsMargins(24, 22, 24, 22);
-    descriptionLayout->setSpacing(14);
+    mainLayout->addWidget(heroCard);
 
-    auto *descriptionTitle = new QLabel("About the Project");
-    descriptionTitle->setObjectName("sectionTitle");
+    // ------------------------------------------------
+    // PROJECT OVERVIEW
+    // ------------------------------------------------
 
-    auto *descriptionText = new QLabel(
-        "Advanced System Monitor is a C++ desktop application "
-        "developed for Linux. It provides a centralized interface "
-        "for observing system resource utilization, monitoring "
-        "running processes, viewing storage information and "
-        "checking operating system details.\n\n"
-        "The project demonstrates operating system concepts "
-        "including process monitoring, resource utilization "
-        "and interaction with Linux system information."
+    auto *overviewCard = new QFrame();
+    overviewCard->setObjectName("aboutCard");
+
+    auto *overviewLayout = new QVBoxLayout(overviewCard);
+    overviewLayout->setContentsMargins(20, 18, 20, 18);
+    overviewLayout->setSpacing(10);
+
+    auto *overviewTitle = new QLabel("Project Overview");
+    overviewTitle->setObjectName("sectionTitle");
+
+    auto *overviewText = new QLabel(
+        "Advanced System Monitor is a C++ desktop application developed "
+        "for Linux. It provides a centralized interface for observing "
+        "CPU utilization, memory usage, disk capacity and running "
+        "processes.\n\n"
+        "The project demonstrates operating system concepts such as "
+        "process monitoring, resource management and accessing system "
+        "information through the Linux /proc filesystem."
     );
 
-    descriptionText->setObjectName("bodyText");
-    descriptionText->setWordWrap(true);
+    overviewText->setObjectName("bodyText");
+    overviewText->setWordWrap(true);
 
-    descriptionLayout->addWidget(descriptionTitle);
-    descriptionLayout->addWidget(descriptionText);
+    overviewLayout->addWidget(overviewTitle);
+    overviewLayout->addWidget(overviewText);
 
-    mainLayout->addWidget(descriptionCard);
+    mainLayout->addWidget(overviewCard);
 
-    // Features
-    auto *featuresCard = new QFrame;
+    // ------------------------------------------------
+    // KEY FEATURES
+    // ------------------------------------------------
+
+    auto *featuresCard = new QFrame();
     featuresCard->setObjectName("aboutCard");
 
     auto *featuresLayout = new QVBoxLayout(featuresCard);
-    featuresLayout->setContentsMargins(24, 22, 24, 22);
-    featuresLayout->setSpacing(17);
+    featuresLayout->setContentsMargins(20, 18, 20, 18);
+    featuresLayout->setSpacing(14);
 
     auto *featuresTitle = new QLabel("Key Features");
     featuresTitle->setObjectName("sectionTitle");
 
     featuresLayout->addWidget(featuresTitle);
 
-    auto *featuresGrid = new QGridLayout;
-    featuresGrid->setHorizontalSpacing(28);
-    featuresGrid->setVerticalSpacing(20);
+    auto *featuresGrid = new QGridLayout();
+    featuresGrid->setHorizontalSpacing(25);
+    featuresGrid->setVerticalSpacing(17);
 
     const QStringList featureNames = {
         "CPU Monitoring",
         "Memory Monitoring",
         "Disk Monitoring",
         "Process Management",
-        "Live Performance Charts",
+        "Performance Charts",
         "System Information"
     };
 
     const QStringList featureDescriptions = {
-        "Overall and individual CPU core utilization.",
-        "RAM usage and available memory information.",
-        "Disk capacity and filesystem utilization.",
-        "View running processes and manage selected processes.",
-        "Visualize CPU and memory usage history.",
-        "View Linux, kernel and hardware information."
+        "Monitor overall CPU and individual core utilization.",
+        "View RAM usage, available memory and memory statistics.",
+        "Inspect disk capacity and filesystem utilization.",
+        "View, search and manage running Linux processes.",
+        "Visualize live CPU, RAM and swap usage history.",
+        "Inspect operating system, kernel and hardware details."
     };
 
-    for (int i = 0; i < featureNames.size(); ++i) {
-        auto *feature = new QWidget;
-        auto *featureLayout = new QVBoxLayout(feature);
+    for (int i = 0; i < featureNames.size(); ++i)
+    {
+        auto *feature = new QWidget();
 
+        auto *featureLayout = new QVBoxLayout(feature);
         featureLayout->setContentsMargins(0, 0, 0, 0);
-        featureLayout->setSpacing(7);
+        featureLayout->setSpacing(5);
 
         auto *featureTitle = new QLabel(
             "●  " + featureNames[i]
         );
 
-        featureTitle->setStyleSheet(
-            "color: #38bdf8; font-size: 16px; font-weight: 600;"
-        );
+        featureTitle->setObjectName("featureTitle");
 
         auto *featureDescription = new QLabel(
             featureDescriptions[i]
@@ -236,120 +358,198 @@ void AboutPage::setupUi()
     }
 
     featuresLayout->addLayout(featuresGrid);
+
     mainLayout->addWidget(featuresCard);
 
-    // Technology stack
-    auto *technologyCard = new QFrame;
+    // ------------------------------------------------
+    // TECHNOLOGY STACK
+    // ------------------------------------------------
+
+    auto *technologyCard = new QFrame();
     technologyCard->setObjectName("aboutCard");
 
     auto *technologyLayout = new QVBoxLayout(technologyCard);
-    technologyLayout->setContentsMargins(24, 22, 24, 22);
-    technologyLayout->setSpacing(14);
+    technologyLayout->setContentsMargins(20, 18, 20, 18);
+    technologyLayout->setSpacing(13);
 
     auto *technologyTitle = new QLabel("Technology Stack");
     technologyTitle->setObjectName("sectionTitle");
 
-    auto *technologyText = new QLabel(
-        "C++17  |  Qt 6  |  Qt Charts\n"
-        "CMake  |  Ninja  |  Ubuntu Linux"
-    );
-
-    technologyText->setObjectName("bodyText");
-    technologyText->setWordWrap(true);
-
     technologyLayout->addWidget(technologyTitle);
-    technologyLayout->addWidget(technologyText);
+
+    auto *technologyGrid = new QGridLayout();
+    technologyGrid->setHorizontalSpacing(10);
+    technologyGrid->setVerticalSpacing(10);
+
+    const QStringList technologies = {
+        "C++17",
+        "Qt 6",
+        "Qt Charts",
+        "CMake",
+        "Ninja",
+        "Ubuntu Linux"
+    };
+
+    for (int i = 0; i < technologies.size(); ++i)
+    {
+        auto *tag = new QLabel(technologies[i]);
+
+        tag->setObjectName("technologyTag");
+        tag->setAlignment(Qt::AlignCenter);
+
+        technologyGrid->addWidget(tag, i / 3, i % 3);
+    }
+
+    technologyLayout->addLayout(technologyGrid);
 
     mainLayout->addWidget(technologyCard);
 
-    // Team Members
-    auto *teamCard = new QFrame;
+    // ------------------------------------------------
+    // TEAM MEMBERS
+    // ------------------------------------------------
+
+    auto *teamCard = new QFrame();
     teamCard->setObjectName("aboutCard");
 
     auto *teamLayout = new QVBoxLayout(teamCard);
-    teamLayout->setContentsMargins(24, 22, 24, 22);
-    teamLayout->setSpacing(15);
+    teamLayout->setContentsMargins(20, 18, 20, 18);
+    teamLayout->setSpacing(12);
 
     auto *teamTitle = new QLabel("Team Members");
     teamTitle->setObjectName("sectionTitle");
 
+    auto *teamDescription = new QLabel(
+        "People involved in the project."
+    );
+
+    teamDescription->setObjectName("bodyText");
+
     teamLayout->addWidget(teamTitle);
+    teamLayout->addWidget(teamDescription);
 
     const QStringList teamMembers = {
-        "Fatima Gulzar",
+        "Fatima",
         "Faiza Ashraf",
         "Ammar Javed"
     };
 
-    for (const QString &member : teamMembers) {
-        auto *nameLabel = new QLabel("●  " + member);
-        nameLabel->setObjectName("developerName");
-        teamLayout->addWidget(nameLabel);
+    auto *membersLayout = new QGridLayout();
+    membersLayout->setHorizontalSpacing(12);
+    membersLayout->setVerticalSpacing(10);
+
+    for (int i = 0; i < teamMembers.size(); ++i)
+    {
+        auto *memberCard = new QFrame();
+
+        memberCard->setStyleSheet(R"(
+            QFrame {
+                background-color: #192333;
+                border: 1px solid #2b3a50;
+                border-radius: 8px;
+            }
+        )");
+
+        auto *memberLayout = new QHBoxLayout(memberCard);
+        memberLayout->setContentsMargins(12, 10, 12, 10);
+        memberLayout->setSpacing(10);
+
+        auto *memberIcon = new QLabel("●");
+
+        memberIcon->setStyleSheet(
+            "color: #39c8e5; font-size: 13px;"
+        );
+
+        auto *memberName = new QLabel(teamMembers[i]);
+        memberName->setObjectName("developerName");
+
+        memberLayout->addWidget(memberIcon);
+        memberLayout->addWidget(memberName);
+        memberLayout->addStretch();
+
+        membersLayout->addWidget(memberCard, i, 0);
     }
+
+    teamLayout->addLayout(membersLayout);
 
     mainLayout->addWidget(teamCard);
 
-    // GitHub repository
-    auto *githubCard = new QFrame;
-    githubCard->setObjectName("aboutCard");
+    // ------------------------------------------------
+    // GITHUB REPOSITORY
+    // ------------------------------------------------
 
-    auto *githubLayout = new QVBoxLayout(githubCard);
-    githubLayout->setContentsMargins(24, 22, 24, 22);
-    githubLayout->setSpacing(14);
+    auto *repositoryCard = new QFrame();
+    repositoryCard->setObjectName("aboutCard");
 
-    auto *githubTitle = new QLabel("Project Repository");
-    githubTitle->setObjectName("sectionTitle");
+    auto *repositoryLayout = new QHBoxLayout(repositoryCard);
+    repositoryLayout->setContentsMargins(20, 18, 20, 18);
+    repositoryLayout->setSpacing(15);
 
-    auto *githubDescription = new QLabel(
-        "Explore the source code and project development."
+    auto *repositoryTextLayout = new QVBoxLayout();
+    repositoryTextLayout->setSpacing(6);
+
+    auto *repositoryTitle = new QLabel("Project Repository");
+    repositoryTitle->setObjectName("sectionTitle");
+
+    auto *repositoryDescription = new QLabel(
+        "Explore the source code and project development on GitHub."
     );
-    githubDescription->setObjectName("bodyText");
-    githubDescription->setWordWrap(true);
 
-    auto *githubButton = new QPushButton("Open GitHub Repository");
+    repositoryDescription->setObjectName("bodyText");
+    repositoryDescription->setWordWrap(true);
+
+    repositoryTextLayout->addWidget(repositoryTitle);
+    repositoryTextLayout->addWidget(repositoryDescription);
+
+    auto *githubButton = new QPushButton(
+        "Open GitHub Repository"
+    );
+
     githubButton->setObjectName("githubButton");
     githubButton->setCursor(Qt::PointingHandCursor);
-    githubButton->setMaximumWidth(250);
+    githubButton->setMinimumWidth(190);
 
-    // Open GitHub through Windows browser in WSL2
-    connect(githubButton, &QPushButton::clicked, this, []()
-    {
-        const QString repositoryUrl =
-            "https://github.com/ammarbscs56-netizen/AdvancedSystemMonitor";
+    const QString repositoryUrl =
+        "https://github.com/ammarbscs56-netizen/AdvancedSystemMonitor";
 
-        bool opened = QProcess::startDetached(
-            "explorer.exe",
-            QStringList() << repositoryUrl
-        );
-
-        // Fallback for normal Linux desktop environments
-        if (!opened) {
+    connect(
+        githubButton,
+        &QPushButton::clicked,
+        this,
+        [repositoryUrl]()
+        {
             QDesktopServices::openUrl(QUrl(repositoryUrl));
         }
-    });
+    );
 
-    githubLayout->addWidget(githubTitle);
-    githubLayout->addWidget(githubDescription);
-    githubLayout->addWidget(githubButton, 0, Qt::AlignLeft);
+    repositoryLayout->addLayout(repositoryTextLayout, 1);
+    repositoryLayout->addWidget(githubButton);
 
-    mainLayout->addWidget(githubCard);
+    mainLayout->addWidget(repositoryCard);
 
-    // Footer
+    // ------------------------------------------------
+    // FOOTER
+    // ------------------------------------------------
+
     auto *footer = new QLabel(
-        "Advanced System Monitor  |  Version 1.0  |  C++17 and Qt 6"
+        "Advanced System Monitor  |  Version 1.0  |  Built with C++17 and Qt 6"
     );
 
     footer->setAlignment(Qt::AlignCenter);
+
     footer->setStyleSheet(
-        "color: #8293a8; font-size: 13px; padding: 14px;"
+        "color: #77869b;"
+        "font-size: 10px;"
+        "padding: 10px;"
     );
 
     mainLayout->addWidget(footer);
 
-    auto *scrollArea = new QScrollArea;
-    scrollArea->setWidgetResizable(true);
-    scrollArea->setFrameShape(QFrame::NoFrame);
-    scrollArea->setWidget(scrollContent);
+    mainLayout->addStretch();
 
+    // ------------------------------------------------
+    // SCROLL AREA
+    // ------------------------------------------------
+
+    scrollArea->setWidget(content);
     rootLayout->addWidget(scrollArea);
 }

@@ -1,4 +1,3 @@
-
 #ifndef SYSTEM_INFO_PAGE_H
 #define SYSTEM_INFO_PAGE_H
 
@@ -14,16 +13,24 @@ public:
     explicit SystemInfoPage(QWidget *parent = nullptr);
 
 private:
-    QLabel *osValue;
-    QLabel *kernelValue;
-    QLabel *hostnameValue;
-    QLabel *architectureValue;
-    QLabel *processorValue;
-    QLabel *coresValue;
-    QLabel *memoryValue;
-    QLabel *uptimeValue;
+    // Overview information
+    QLabel *osValue = nullptr;
+    QLabel *processorValue = nullptr;
+    QLabel *coresValue = nullptr;
+    QLabel *memoryValue = nullptr;
 
-    QTimer *refreshTimer;
+    // System details
+    QLabel *kernelValue = nullptr;
+    QLabel *hostnameValue = nullptr;
+    QLabel *architectureValue = nullptr;
+    QLabel *uptimeValue = nullptr;
+
+    // Page status
+    QLabel *statusLabel = nullptr;
+    QLabel *updatedLabel = nullptr;
+
+    // Automatic refresh
+    QTimer *refreshTimer = nullptr;
 
     void setupUi();
     void refreshSystemInfo();

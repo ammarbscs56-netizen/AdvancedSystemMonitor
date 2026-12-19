@@ -2,210 +2,171 @@
 
 A Linux-based desktop application developed using **C++17 and Qt 6** to monitor system resources and manage running processes through a graphical user interface.
 
-## 1. Project Overview
+## Overview
 
-Advanced System Monitor is a desktop system monitoring application designed for Linux.
+Advanced System Monitor provides a centralized dashboard for viewing real-time system information, including CPU utilization, memory consumption, disk usage, and running processes.
 
-The application aims to provide real-time information about system resource utilization, including:
+The application collects system information through Linux interfaces such as `/proc/stat`, `/proc/meminfo`, `/proc` filesystem, and `statvfs()`.
 
-- CPU utilization
-- Memory (RAM) utilization
-- Disk utilization
-- Running processes
-- Process CPU and memory consumption
-- Controlled process management
+It is designed to make system monitoring easier by presenting important operating system statistics in one graphical application.
 
-## 2. Technology Stack
+## Features
+
+- **Dashboard:** Displays CPU, memory, disk and process summaries.
+- **CPU Monitoring:** Shows overall CPU utilization and individual core usage.
+- **Memory Monitoring:** Displays memory consumption and available memory.
+- **Performance Charts:** Visualizes CPU and memory usage history.
+- **Process Management:** Displays running processes with PID, name, state, CPU and memory usage.
+- **Process Search:** Search processes by PID or process name.
+- **Process Termination:** Provides a confirmation-based process termination option using SIGTERM.
+- **Storage Monitoring:** Displays root filesystem capacity, used space and available space.
+- **System Information:** Shows operating system, kernel, hostname, architecture and uptime.
+- **About Page:** Provides project information, features and team details.
+
+## Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| C++17 | Main programming language |
+| C++17 | Application logic |
 | Qt 6 Widgets | Graphical user interface |
-| Qt 6 Charts | Resource monitoring charts |
+| Qt 6 Charts | Performance charts |
 | CMake | Build configuration |
 | Ninja | Build system |
-| GCC / G++ | C++ compiler |
-| Git and GitHub | Version control and collaboration |
+| GCC/G++ | Compilation |
 | GDB | Debugging |
+| Ubuntu Linux | Runtime environment |
+| WSL2 | Windows/Linux development environment |
+| Git & GitHub | Version control |
 
-## 3. Operating System Requirements
+## Project Architecture
 
-- Ubuntu Linux 64-bit
-- Ubuntu through WSL2 or native Ubuntu installation
-- Windows 11 with WSL2 and WSLg if developing on Windows
+The application consists of the following main modules:
 
-**Note:** WSLg is required to display the graphical Qt application through WSL2.
+1. **CPU Monitor:** Collects CPU statistics from `/proc/stat`.
+2. **Memory Monitor:** Reads memory information from `/proc/meminfo`.
+3. **Disk Monitor:** Retrieves filesystem statistics using `statvfs()`.
+4. **Process Monitor:** Reads running process information from the Linux `/proc` filesystem.
+5. **Process Manager:** Handles validated process termination requests.
+6. **GUI Components:** Provides dashboard, performance, processes, storage, system information and About pages.
 
-## 4. Project Structure
+## Linux Interfaces Used
 
-```text
-OS Project/
-│
-├── CMakeLists.txt
-├── README.md
-├── requirements.txt
-├── setup.sh
-├── .gitignore
-│
-├── src/
-│   ├── main.cpp
-│   ├── mainwindow.cpp
-│   └── mainwindow.h
-│
-├── monitors/
-│   ├── cpu_monitor.cpp
-│   ├── cpu_monitor.h
-│   ├── memory_monitor.cpp
-│   ├── memory_monitor.h
-│   ├── disk_monitor.cpp
-│   ├── disk_monitor.h
-│   ├── process_monitor.cpp
-│   └── process_monitor.h
-│
-├── managers/
-│   ├── process_manager.cpp
-│   └── process_manager.h
-│
-├── ui/
-│   ├── dashboard.cpp
-│   ├── dashboard.h
-│   ├── process_page.cpp
-│   └── process_page.h
-│
-├── resources/
-│
-└── tests/
-```
+| Interface | Function |
+|---|---|
+| `/proc/stat` | CPU statistics |
+| `/proc/meminfo` | Memory information |
+| `/proc/[pid]/stat` | Process information |
+| `/proc/[pid]/status` | Process status and memory |
+| `statvfs()` | Filesystem statistics |
+| `kill()` | Sends process signals |
+| `SIGTERM` | Requests process termination |
 
-## 5. Installation Guide
+## Installation and Setup
 
-### Step 1: Install Ubuntu
+### Prerequisites
 
-Install Ubuntu through WSL2 or use a native Ubuntu installation.
+- Ubuntu Linux 64-bit or WSL2 with WSLg.
+- GCC/G++ compiler.
+- CMake.
+- Ninja build system.
+- Qt 6 Widgets.
+- Qt 6 Charts.
+- GDB.
 
-For Windows users, make sure WSL2 and WSLg are working.
-
-### Step 2: Install VS Code
-
-Install Visual Studio Code.
-
-For WSL2 users, also install the Microsoft WSL extension and open the project through the Ubuntu terminal.
-
-### Step 3: Clone the Repository
-
-After the GitHub repository is published, run:
+### Step 1: Clone the Repository
 
 ```bash
-git clone <repository-url>
+git clone YOUR_REPOSITORY_URL
 ```
 
-Enter the cloned project directory.
+Navigate to the project directory:
 
 ```bash
-cd <repository-folder>
+cd AdvancedSystemMonitor
 ```
 
-### Step 4: Install Project Dependencies
+### Step 2: Run Setup Script
 
-Make the setup script executable:
+Give execution permission to the setup script:
 
 ```bash
 chmod +x setup.sh
 ```
 
-Run the installation script:
+Run the setup script:
 
 ```bash
 ./setup.sh
 ```
 
-The script installs the required Ubuntu development packages:
-
-- build-essential
-- CMake
-- Ninja
-- Git
-- pkg-config
-- Qt 6 Widgets
-- Qt 6 Charts
-- GDB
-
-### Step 5: Verify Installation
-
-Run:
-
-```bash
-g++ --version
-cmake --version
-ninja --version
-git --version
-gdb --version
-pkg-config --modversion Qt6Widgets
-pkg-config --modversion Qt6Charts
-```
-
-## 6. Build the Project
-
-Configure the project:
+### Step 3: Configure the Project
 
 ```bash
 cmake -S . -B build -G Ninja
 ```
 
-Compile:
+### Step 4: Build the Application
 
 ```bash
 cmake --build build
 ```
 
-## 7. Run the Application
+### Step 5: Run the Application
 
 ```bash
 ./build/AdvancedSystemMonitor
 ```
 
-## 8. Development Workflow
+## Application Pages
 
-All team members should:
-
-1. Clone the GitHub repository.
-2. Install the required dependencies.
-3. Build and test the application.
-4. Create a separate feature branch.
-5. Implement their assigned module.
-6. Commit and push their changes.
-7. Submit a Pull Request for review.
-
-Avoid making direct changes to the main branch.
-
-## 9. Initial Team Responsibilities
-
-| Role | Responsibility |
+| Page | Description |
 |---|---|
-| Project Lead | Architecture, dashboard, integration and coordination |
-| Team Member 2 | CPU, memory and disk monitoring |
-| Team Member 3 | Process monitoring and process management |
+| Dashboard | Overall system resource overview |
+| Performance | CPU and memory usage charts |
+| Processes | Running process monitoring and management |
+| Storage | Disk capacity and utilization |
+| System Information | Operating system and hardware details |
+| About | Project and team information |
 
-All members should participate in testing, documentation and integration.
+## Current Limitations
 
-## 10. Important Notes
+- Total memory displayed on the System Information page requires correction.
+- Storage monitoring currently focuses on the root filesystem.
+- Application performance overhead has not yet been benchmarked.
+- Some process search, sorting and termination tests require further verification.
+- Process monitoring currently uses the GUI event flow rather than a separate worker thread.
 
-- The project is developed for Linux.
-- The application uses Linux system interfaces for monitoring.
-- The current development environment is Ubuntu on WSL2.
-- The application initially monitors processes visible inside its Linux environment.
-- Python is not required for the current C++ application.
-- Do not upload generated build directories to GitHub.
+## Future Improvements
 
-## 11. Project Status
+- Improve memory reporting accuracy.
+- Add monitoring for multiple filesystem mount points.
+- Introduce background worker threads for resource monitoring.
+- Add exportable system monitoring logs.
+- Provide configurable refresh intervals.
+- Improve error handling and performance testing.
 
-**Current development stage:** Initial project setup and environment verification.
+## Team Members
 
-The initial Qt application has successfully configured, compiled and launched.
+| Name | Contribution |
+|---|---|
+| Fatima | GUI development, dashboard, navigation and project integration |
+| Faiza Ashraf | CPU, memory and disk monitoring |
+| Ammar Javed | Process monitoring, process management and documentation |
 
-Further monitoring modules and dashboard functionality will be implemented incrementally.
+## Development Environment
+
+- Operating System: Ubuntu 26.04.1 LTS
+- Environment: WSL2
+- Architecture: x86_64
+- Language: C++17
+- Framework: Qt 6
+
+## Academic Project
+
+**Course:** Operating System Lab (CSC-321)  
+**Department:** Computer Science  
+**University:** Bahria University, Islamabad
 
 ---
 
-**Advanced System Monitor**  
-C++17 | Qt 6 | Ubuntu Linux
+*Advanced System Monitor: A graphical approach to Linux system resource monitoring and process management.*

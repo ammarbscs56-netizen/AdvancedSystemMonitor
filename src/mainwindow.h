@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
@@ -39,3 +40,18 @@ private:
 };
 
 #endif
+=======
+
+#ifndef MAINWINDOW_H
+#define MAINWINDOW_H
+
+#include <QMainWindow>
+
+class MainWindow : public QMainWindow
+{
+public:
+    explicit MainWindow(QWidget *parent = nullptr);
+};
+
+#endif
+>>>>>>> d740603 (Updated Advanced System Monitor)

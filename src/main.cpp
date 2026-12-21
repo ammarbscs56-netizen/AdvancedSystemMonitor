@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 
 #include <QApplication>
 #include "mainwindow.h"
@@ -15,3 +16,17 @@ int main(int argc, char *argv[])
 
     return app.exec();
 }
+=======
+#include <QApplication>
+#include "mainwindow.h"
+
+int main(int argc, char *argv[])
+{
+    QApplication app(argc, argv);
+
+    MainWindow window;
+    window.show();
+
+    return app.exec();
+}
+>>>>>>> d740603 (Updated Advanced System Monitor)
